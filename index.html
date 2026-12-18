@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111214">
+  <meta name="description" content="Il tuo diario personale per allenamenti, peso e progressi nel calisthenics.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Iron Journal">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <title>IRON JOURNAL</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard" aria-label="Iron Journal, dashboard">
+        <span class="brand-mark">IJ</span><span>IRON <b>JOURNAL</b></span>
+      </a>
+      <nav class="side-nav" aria-label="Navigazione principale">
+        <button data-page="dashboard" class="nav-link active"><span>⌂</span> Dashboard</button>
+        <button data-page="programs" class="nav-link"><span>▤</span> Programmi</button>
+        <button data-page="workouts" class="nav-link"><span>↗</span> Allenamenti</button>
+        <button data-page="weight" class="nav-link"><span>◉</span> Peso</button>
+        <button data-page="shakes" class="nav-link"><span>◒</span> Shaker</button>
+        <button data-page="progress" class="nav-link"><span>▧</span> Progressi</button>
+        <button data-page="calendar" class="nav-link"><span>▦</span> Calendario</button>
+        <button data-page="stats" class="nav-link"><span>▥</span> Statistiche</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-note"><span class="privacy-dot"></span><span>Dati privati<br><small>Salvati su questo dispositivo</small></span></div>
+        <button data-page="settings" class="nav-link"><span>⚙</span> Backup e impostazioni</button>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <div><p class="eyebrow" id="todayLabel"></p><h1 id="pageTitle">Dashboard</h1></div>
+        <button class="top-add" id="quickWorkout" data-action="new-workout"><span>＋</span> Registra allenamento</button>
+      </header>
+      <div id="app" class="page-content" aria-live="polite"></div>
+      <footer class="footer-note">IRON JOURNAL <span>·</span> I tuoi progressi, un allenamento alla volta.</footer>
+    </main>
+  </div>
+  <nav class="mobile-nav" aria-label="Navigazione mobile">
+    <button data-page="dashboard" class="active"><span>⌂</span><small>Home</small></button>
+    <button data-page="workouts"><span>↗</span><small>Workout</small></button>
+    <button data-page="weight"><span>◉</span><small>Peso</small></button>
+    <button data-page="progress"><span>▧</span><small>Foto</small></button>
+    <button data-page="stats"><span>▥</span><small>Stats</small></button>
+    <button data-action="mobile-more" aria-expanded="false"><span>•••</span><small>Altro</small></button>
+  </nav>
+  <div id="mobileMoreMenu" class="mobile-more-menu hidden" aria-label="Altre sezioni">
+    <button data-page="programs">▤ <span>Programmi</span></button>
+    <button data-page="shakes">◒ <span>Shaker</span></button>
+    <button data-page="calendar">▦ <span>Calendario</span></button>
+    <button data-page="settings">⚙ <span>Backup e impostazioni</span></button>
+  </div>
+  <div id="modalRoot"></div>
+  <div id="toast" role="status" class="toast"></div>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -71,9 +71,10 @@
   const PAGE_TITLES = {
     dashboard: "Dashboard", programs: "Programmi", workouts: "Allenamenti",
     weight: "Peso corporeo", shakes: "Shaker post-workout", progress: "Progressi fisici",
-    calendar: "Calendario", stats: "Statistiche", settings: "Backup e impostazioni"
+    calendar: "Calendario", stats: "Statistiche", settings: "Impostazioni"
   };
   let db;
+  let profile = null;
   let activePage = "dashboard";
   let activeProgramTab = "A";
   let selectedWeek = 1;
@@ -124,7 +125,7 @@
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error || new Error("Impossibile aprire l'archivio locale."));
-      request.onblocked = () => reject(new Error("Chiudi le altre schede di IRON JOURNAL e riprova."));
+      request.onblocked = () => reject(new Error("Chiudi le altre schede di LUIGI e riprova."));
     });
   }
 
@@ -174,10 +175,6 @@
     const dateText = new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric", month: "long" }).format(date);
     const timeText = new Intl.DateTimeFormat("it-IT", { hour: "2-digit", minute: "2-digit" }).format(date);
     $("#todayLabel").textContent = `${dateText} · ${timeText}`;
-    const hour = date.getHours();
-    const greeting = hour < 12 ? "Buongiorno" : hour < 18 ? "Buon pomeriggio" : "Buonasera";
-    const greetingNode = $("#greeting");
-    if (greetingNode) greetingNode.textContent = `${greeting}, è il momento di fare progressi.`;
   }
 
   async function render() {
@@ -186,6 +183,15 @@
     try {
       const data = await getData();
       const root = $("#app");
+      const savedProfile = await getSetting("profile");
+      profile = savedProfile?.value || null;
+      if (!profile) {
+        document.body.classList.add("onboarding");
+        $("#pageTitle").textContent = "Il tuo profilo";
+        root.innerHTML = renderProfileSetup();
+        return;
+      }
+      document.body.classList.remove("onboarding");
       const renderers = {
         dashboard: renderDashboard, programs: renderPrograms, workouts: renderWorkouts,
         weight: renderWeight, shakes: renderShakes, progress: renderProgress,
@@ -205,6 +211,44 @@
   const workoutExerciseSummary = workout => (workout.exercises || []).map(exercise =>
     `<span class="exercise-chip">${escapeHtml(exercise.name)} · ${escapeHtml(exercise.completed || exercise.prescribed || "—")}</span>`
   ).join("");
+
+  const profileFields = saved => `<div class="form-grid">
+    ${field("Nome", "firstName", "text", saved?.firstName || "", { required: true })}
+    ${field("Cognome", "lastName", "text", saved?.lastName || "", { required: true })}
+    ${field("Altezza (cm)", "height", "number", saved?.height || "", { required: true, min: 80, max: 250, step: "0.1" })}
+    ${field("Peso corporeo iniziale (kg)", "startingWeight", "number", saved?.startingWeight || "", { required: true, min: 20, max: 400, step: "0.1" })}
+  </div>`;
+
+  function renderProfileSetup() {
+    return `<section class="profile-setup">
+      <div class="profile-setup-mark" aria-hidden="true">✦</div>
+      <p class="eyebrow">CINQUEXIA · DIARIO PERSONALE</p>
+      <h2>Un percorso tutto tuo.</h2>
+      <p class="profile-intro">Crea il tuo profilo per iniziare a custodire allenamenti, progressi e ogni traguardo.</p>
+      <form id="profileSetupForm" class="profile-form" novalidate>
+        ${profileFields(null)}
+        <div class="form-error" id="profileError" role="alert"></div>
+        <button class="button-primary" type="submit">Salva il mio profilo</button>
+      </form>
+      <p class="profile-privacy">I tuoi dati restano privati su questo dispositivo.</p>
+    </section>`;
+  }
+
+  async function saveProfile(form) {
+    const firstName = String(form.get("firstName") || "").trim();
+    const lastName = String(form.get("lastName") || "").trim();
+    const height = Number(form.get("height"));
+    const startingWeight = Number(form.get("startingWeight"));
+    if (!firstName || !lastName) throw new Error("Inserisci nome e cognome.");
+    if (!Number.isFinite(height) || height < 80 || height > 250) throw new Error("Inserisci un'altezza valida tra 80 e 250 cm.");
+    if (!Number.isFinite(startingWeight) || startingWeight < 20 || startingWeight > 400) throw new Error("Inserisci un peso valido tra 20 e 400 kg.");
+    profile = { firstName, lastName, height, startingWeight };
+    await put("settings", { id: "profile", value: profile });
+  }
+
+  function openProfileModal() {
+    openModal("Profilo personale", profileFields(profile), saveProfile, "Salva il mio profilo");
+  }
 
   function renderDashboard({ workouts, weights, shakes, photos }) {
     const sortedWeights = sortedNewest(weights);
@@ -231,7 +275,7 @@
       ...photos.map(item => ({ date: item.datetime, icon: "▧", title: "Foto progressi", type: "photo" }))
     ].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 5);
     return `
-      <div class="welcome"><div><h2 id="greeting">Ciao, atleta.</h2><p>Ogni ripetizione conta. Tieni traccia del tuo percorso.</p></div><div class="date-chip">${escapeHtml(formatDate(todayLocal(), { weekday: "long", day: "numeric", month: "long" }))}</div></div>
+      <div class="welcome"><div><h2 id="greeting">Ciao ${escapeHtml(profile.firstName)}!</h2><p>Ogni ripetizione conta. Tieni traccia del tuo percorso.</p></div><div class="date-chip">${escapeHtml(formatDate(todayLocal(), { weekday: "long", day: "numeric", month: "long" }))}</div></div>
       <div class="grid stats-grid">
         <article class="card metric-card"><div class="metric-label">Peso attuale</div><div class="metric-value">${latestWeight ? `${escapeHtml(latestWeight.weight)} <small>kg</small>` : "—"}</div><div class="metric-sub">${latestWeight ? `Registrato il ${escapeHtml(formatDate(latestWeight.date))}` : "Aggiungi la tua prima pesata"}</div></article>
         <article class="card metric-card"><div class="metric-label">Allenamenti totali</div><div class="metric-value">${workouts.length}</div><div class="metric-sub">${monthCount} completati questo mese</div></article>
@@ -374,6 +418,7 @@
   function renderSettings() {
     return `<div class="toolbar"><div><h2>I tuoi dati, sotto il tuo controllo</h2><p>Esporta una copia di sicurezza o ripristina i dati da un file JSON.</p></div></div>
       <div class="grid settings-grid">
+        <article class="card"><div class="section-head"><div><h2>Profilo personale</h2><p>${escapeHtml(profile.firstName)} ${escapeHtml(profile.lastName)}</p></div><span class="tag">ATLETA</span></div><p class="muted" style="font-size:12px;line-height:1.6">Altezza ${escapeHtml(profile.height)} cm · Peso iniziale ${escapeHtml(profile.startingWeight)} kg</p><button class="button-secondary" data-action="edit-profile">Modifica profilo</button></article>
         <article class="card"><div class="section-head"><div><h2>Esporta backup</h2><p>Include registrazioni, note e foto.</p></div><span class="tag">JSON</span></div><p class="muted" style="font-size:12px;line-height:1.6">Scarica una copia completa dei tuoi dati. Le foto sono incluse nel file: conservalo in un luogo privato e sicuro.</p><button class="button-primary" data-action="export">Scarica backup</button></article>
         <article class="card"><div class="section-head"><div><h2>Importa backup</h2><p>Ripristina una copia precedente.</p></div><span class="tag">RIPRISTINO</span></div><p class="muted" style="font-size:12px;line-height:1.6">L'importazione sostituisce i dati presenti sul dispositivo. Prima verrà chiesta conferma.</p><button class="button-secondary" data-action="import">Scegli file JSON</button><input id="backupFile" class="file-input" type="file" accept=".json,application/json"></article>
         <article class="card span-2"><div class="section-head"><div><h2>Programma attivo</h2><p>Seleziona la scheda per dashboard e registrazioni rapide. Entrambi gli storici restano sempre disponibili.</p></div></div><div class="program-tabs"><button class="program-tab ${activeProgramTab === "A" ? "active" : ""}" data-program="A">A · Progressive Calisthenics</button><button class="program-tab ${activeProgramTab === "B" ? "active" : ""}" data-program="B">B · Iron Force Beginner</button></div></article>
@@ -554,12 +599,12 @@
   async function exportBackup() {
     const data = await getData();
     const settings = await getAll("settings");
-    const backup = { format: "iron-journal-backup", version: 1, exportedAt: new Date().toISOString(), data: { ...data, settings } };
+    const backup = { format: "luigi-diario-personale-backup", version: 1, exportedAt: new Date().toISOString(), data: { ...data, settings } };
     const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `iron-journal-backup-${todayLocal()}.json`;
+    anchor.download = `luigi-diario-personale-backup-${todayLocal()}.json`;
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast("Backup esportato.");
@@ -573,8 +618,8 @@
     } catch {
       throw new Error("Il file non contiene JSON valido.");
     }
-    if (backup?.format !== "iron-journal-backup" || backup?.version !== 1 || !backup.data) {
-      throw new Error("Il file non è un backup IRON JOURNAL compatibile.");
+    if (!["luigi-diario-personale-backup", "iron-journal-backup"].includes(backup?.format) || backup?.version !== 1 || !backup.data) {
+      throw new Error("Il file non è un backup LUIGI compatibile.");
     }
     const data = backup.data;
     for (const name of ["workouts", "weights", "shakes", "photos", "settings"]) {
@@ -609,6 +654,23 @@
     }
     return PROGRAMS.A.weeks[selectedWeek].map(([name, prescribed]) => ({ name, prescribed, completed: "" }));
   }
+
+  document.addEventListener("submit", async event => {
+    if (event.target.id !== "profileSetupForm") return;
+    event.preventDefault();
+    const errorNode = $("#profileError");
+    errorNode.textContent = "";
+    try {
+      await saveProfile(new FormData(event.target));
+      document.body.classList.remove("onboarding");
+      activePage = "dashboard";
+      $("#pageTitle").textContent = PAGE_TITLES.dashboard;
+      await render();
+      toast("Profilo salvato. Benvenuto nel tuo diario.");
+    } catch (error) {
+      errorNode.textContent = error.message || "Impossibile salvare il profilo.";
+    }
+  });
 
   document.addEventListener("click", async event => {
     const calendarDay = event.target.closest("[data-calendar-date]");
@@ -662,6 +724,7 @@
       if (action === "new-shake") await openShakeModal();
       if (action === "new-photo") await openPhotoModal();
       if (action === "compare") await openCompareModal();
+      if (action === "edit-profile") openProfileModal();
       if (action === "delete") await confirmDelete(store, id);
       if (action === "export") await exportBackup();
       if (action === "import") $("#backupFile").click();

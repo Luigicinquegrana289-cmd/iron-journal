@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111214">
+  <meta name="theme-color" content="#0b0b0a">
   <meta name="description" content="Il tuo diario personale per allenamenti, peso e progressi nel calisthenics.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Iron Journal">
+  <meta name="apple-mobile-web-app-title" content="LUIGI">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./styles.css">
-  <title>IRON JOURNAL</title>
+  <title>LUIGI – Diario Personale</title>
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar">
-      <a class="brand" href="#dashboard" aria-label="Iron Journal, dashboard">
-        <span class="brand-mark">IJ</span><span>IRON <b>JOURNAL</b></span>
+      <a class="brand" href="#dashboard" aria-label="LUIGI – Diario Personale, dashboard">
+        <span class="brand-mark" aria-hidden="true">✦</span><span>LUIGI <b>DIARIO PERSONALE</b></span>
       </a>
       <nav class="side-nav" aria-label="Navigazione principale">
         <button data-page="dashboard" class="nav-link active"><span>⌂</span> Dashboard</button>
@@ -32,7 +32,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="privacy-note"><span class="privacy-dot"></span><span>Dati privati<br><small>Salvati su questo dispositivo</small></span></div>
-        <button data-page="settings" class="nav-link"><span>⚙</span> Backup e impostazioni</button>
+        <button data-page="settings" class="nav-link"><span>⚙</span> Profilo e impostazioni</button>
       </div>
     </aside>
     <main class="main-content">
@@ -41,7 +41,7 @@
         <button class="top-add" id="quickWorkout" data-action="new-workout"><span>＋</span> Registra allenamento</button>
       </header>
       <div id="app" class="page-content" aria-live="polite"></div>
-      <footer class="footer-note">IRON JOURNAL <span>·</span> I tuoi progressi, un allenamento alla volta.</footer>
+      <footer class="footer-note">LUIGI – DIARIO PERSONALE <span>·</span> I tuoi progressi, un allenamento alla volta.</footer>
     </main>
   </div>
   <nav class="mobile-nav" aria-label="Navigazione mobile">
@@ -56,7 +56,7 @@
     <button data-page="programs">▤ <span>Programmi</span></button>
     <button data-page="shakes">◒ <span>Shaker</span></button>
     <button data-page="calendar">▦ <span>Calendario</span></button>
-    <button data-page="settings">⚙ <span>Backup e impostazioni</span></button>
+    <button data-page="settings">⚙ <span>Profilo e impostazioni</span></button>
   </div>
   <div id="modalRoot"></div>
   <div id="toast" role="status" class="toast"></div>

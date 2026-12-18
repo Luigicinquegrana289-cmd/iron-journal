@@ -1,15 +1,16 @@
 {
-  "name": "IRON JOURNAL — Diario Calisthenics",
-  "short_name": "IRON JOURNAL",
-  "description": "Diario personale per allenamenti, peso e progressi fisici.",
+  "name": "LUIGI – Diario Personale",
+  "short_name": "LUIGI",
+  "description": "Diario personale di allenamento, benessere e progressi.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#111214",
-  "theme_color": "#111214",
+  "background_color": "#0b0b0a",
+  "theme_color": "#0b0b0a",
   "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
   ]
 }

@@ -1,12 +1,12 @@
-# IRON JOURNAL
+# LUIGI – Diario Personale
 
-Diario personale di calisthenics, allenamenti, peso corporeo e progressi fisici.
+Diario personale di calisthenics, allenamenti, peso corporeo e progressi fisici, con identità CINQUEXIA.
 
 App PWA progettata per iPhone.
 
 ## Avvio e pubblicazione
 
-IRON JOURNAL è una Progressive Web App statica, senza dipendenze o servizi esterni. Per provarla in locale usa un server HTTP, ad esempio:
+LUIGI è una Progressive Web App statica, senza dipendenze o servizi esterni. Per provarla in locale usa un server HTTP, ad esempio:
 
 ```sh
 python3 -m http.server 8000
@@ -29,6 +29,7 @@ Il file `manifest.webmanifest` e gli asset usano percorsi relativi, compatibili 
 - Storico delle pesate con grafico, shaker, fotografie, calendario e statistiche.
 - Foto persistenti in IndexedDB, scattabili o selezionabili dal dispositivo e confrontabili tra loro.
 - Backup completo esportabile/importabile in JSON. Il ripristino sostituisce i dati locali dopo conferma.
+- Profilo personale modificabile, salvato in IndexedDB insieme agli altri dati locali.
 - Funzionamento offline dopo il primo caricamento online, nei limiti del supporto del browser.
 
 Tutti i dati sono conservati localmente nel browser e non vengono sincronizzati con un account. Cancellare i dati del browser può eliminare anche il diario: conserva un backup in un luogo sicuro.
